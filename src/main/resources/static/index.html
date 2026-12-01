@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Apex Living - Apartment Maintenance Management Portal. Request dispatching, audit history tracking, and monthly maintenance billing.">
+  <meta name="theme-color" content="#f6f6f4">
+  <title>Apex Living | Apartment Maintenance Management Portal</title>
+  <link rel="icon" type="image/jpeg" href="assets/logo.jpg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="app-container">
+
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar" id="app-sidebar">
+      <div class="brand-header">
+        <img src="assets/logo.jpg" alt="Apex Portal Logo" class="brand-logo-img" id="brand-logo">
+        <div class="brand-text">
+          <h1>APEX LIVING</h1>
+          <p>Maintenance Portal</p>
+        </div>
+      </div>
+
+      <nav class="nav-menu" id="sidebar-nav">
+        <button class="nav-item active" data-tab="dashboard" id="nav-tab-dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button class="nav-item" data-tab="requests" id="nav-tab-requests">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          <span>Maintenance Requests</span>
+        </button>
+
+        <button class="nav-item" data-tab="staff" id="nav-tab-staff">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Staff Dispatch</span>
+        </button>
+
+        <button class="nav-item" data-tab="apartments" id="nav-tab-apartments">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="9" y1="22" x2="9" y2="22.01"/><line x1="15" y1="22" x2="15" y2="22.01"/><line x1="9" y1="6" x2="9" y2="6.01"/><line x1="15" y1="6" x2="15" y2="6.01"/><line x1="9" y1="10" x2="9" y2="10.01"/><line x1="15" y1="10" x2="15" y2="10.01"/><line x1="9" y1="14" x2="9" y2="14.01"/><line x1="15" y1="14" x2="15" y2="14.01"/><line x1="9" y1="18" x2="9" y2="18.01"/><line x1="15" y1="18" x2="15" y2="18.01"/></svg>
+          <span>Apartments & Residents</span>
+        </button>
+
+        <button class="nav-item" data-tab="billing" id="nav-tab-billing">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          <span>Billing & Invoices</span>
+        </button>
+
+        <button class="nav-item" data-tab="viva" id="nav-tab-viva">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 12h5l3 8 4-16 3 8h5"/></svg>
+          <span>Viva API Playground</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="system-status-badge" id="system-status-badge">
+          <span class="status-dot"></span>
+          <span>H2 Database Connected</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="app-main" id="app-main">
+
+      <!-- Top Header -->
+      <header class="top-header" id="top-header">
+        <div class="header-title-wrap">
+          <h2 id="page-heading">Apartment Maintenance Portal</h2>
+          <p id="page-subheading">Operational Management & Resident Services</p>
+        </div>
+
+        <div class="header-actions">
+          <button class="btn btn-secondary btn-sm" id="btn-header-gen-bills" onclick="openGenerateBillsModal()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Generate Bills</span>
+          </button>
+          <button class="btn btn-primary btn-sm" id="btn-header-raise-req" onclick="openRaiseRequestModal()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Raise Request</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: DASHBOARD -->
+      <section class="page-view active" id="view-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card" id="card-stat-total">
+            <div class="stat-header">
+              <span class="stat-label">Total Requests</span>
+              <div class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></div>
+            </div>
+            <div class="stat-value" id="stat-total-requests">0</div>
+            <div class="stat-subtitle">Across all categories</div>
+          </div>
+
+          <div class="stat-card" id="card-stat-open">
+            <div class="stat-header">
+              <span class="stat-label">Open / Pending</span>
+              <div class="stat-icon stat-icon-open"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+            </div>
+            <div class="stat-value stat-value-open" id="stat-open-requests">0</div>
+            <div class="stat-subtitle">Awaiting technician assignment</div>
+          </div>
+
+          <div class="stat-card" id="card-stat-in-progress">
+            <div class="stat-header">
+              <span class="stat-label">In Progress</span>
+              <div class="stat-icon stat-icon-progress"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></div>
+            </div>
+            <div class="stat-value stat-value-progress" id="stat-progress-requests">0</div>
+            <div class="stat-subtitle">Work actively ongoing</div>
+          </div>
+
+          <div class="stat-card" id="card-stat-resolved">
+            <div class="stat-header">
+              <span class="stat-label">Resolved / Closed</span>
+              <div class="stat-icon stat-icon-resolved"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+            </div>
+            <div class="stat-value stat-value-resolved" id="stat-resolved-requests">0</div>
+            <div class="stat-subtitle">Successfully completed jobs</div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card" id="card-stat-rating">
+            <div class="stat-header">
+              <span class="stat-label">Average Satisfaction</span>
+              <div class="stat-icon stat-icon-rating"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+            </div>
+            <div class="stat-value stat-value-rating" id="stat-avg-rating">0.0 ★</div>
+            <div class="stat-subtitle">Resident feedback rating score</div>
+          </div>
+
+          <div class="stat-card" id="card-stat-staff">
+            <div class="stat-header">
+              <span class="stat-label">Technician Availability</span>
+              <div class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+            </div>
+            <div class="stat-value"><span id="stat-staff-avail" class="stat-value-resolved">4</span> <span class="stat-value-sub">/ <span id="stat-staff-busy" class="stat-value-progress">0</span> busy</span></div>
+            <div class="stat-subtitle">Available vs currently dispatched</div>
+          </div>
+
+          <div class="stat-card" id="card-stat-bills">
+            <div class="stat-header">
+              <span class="stat-label">Outstanding Dues</span>
+              <div class="stat-icon stat-icon-dues"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+            </div>
+            <div class="stat-value stat-value-dues" id="stat-bills-outstanding">₹0</div>
+            <div class="stat-subtitle"><span id="stat-bills-unpaid">0</span> unpaid bills out of <span id="stat-bills-total">0</span> total</div>
+          </div>
+        </div>
+
+        <!-- Recent Activity Table -->
+        <div class="content-card">
+          <div class="card-header-bar">
+            <h3 class="card-title">
+              <span>Recent Maintenance Activity</span>
+              <span class="card-title-badge">Latest 5</span>
+            </h3>
+            <button class="btn btn-secondary btn-sm" onclick="document.getElementById('nav-tab-requests').click()">View All Requests →</button>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Title</th>
+                  <th>Category</th>
+                  <th>Location</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="recent-requests-table-body">
+                <tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">Loading maintenance activity...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: MAINTENANCE REQUESTS -->
+      <section class="page-view" id="view-requests">
+        <div class="content-card">
+          <div class="card-header-bar">
+            <h3 class="card-title">
+              <span>Maintenance Requests Roster</span>
+            </h3>
+
+            <div class="filter-bar">
+              <input type="text" id="filter-req-search" class="filter-input" placeholder="Search title, resident, flat...">
+              
+              <select id="filter-req-status" class="filter-select">
+                <option value="">All Statuses</option>
+                <option value="OPEN">OPEN</option>
+                <option value="ASSIGNED">ASSIGNED</option>
+                <option value="IN_PROGRESS">IN_PROGRESS</option>
+                <option value="RESOLVED">RESOLVED</option>
+                <option value="CLOSED">CLOSED</option>
+              </select>
+
+              <select id="filter-req-category" class="filter-select">
+                <option value="">All Categories</option>
+                <option value="PLUMBING">PLUMBING</option>
+                <option value="ELECTRICAL">ELECTRICAL</option>
+                <option value="CARPENTRY">CARPENTRY</option>
+                <option value="CLEANING">CLEANING</option>
+              </select>
+
+              <button class="btn btn-primary btn-sm" onclick="openRaiseRequestModal()">+ Raise Request</button>
+            </div>
+          </div>
+
+          <div class="requests-grid" id="requests-grid-container">
+            <!-- Dynamic request cards populated via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: STAFF DISPATCH -->
+      <section class="page-view" id="view-staff">
+        <div class="content-card">
+          <div class="card-header-bar">
+            <h3 class="card-title">
+              <span>Maintenance Technicians & Staff</span>
+              <span class="card-title-badge">Roster</span>
+            </h3>
+            <div style="display: flex; gap: 0.5rem;">
+              <button class="btn btn-secondary btn-sm" onclick="loadStaff()">Refresh</button>
+              <button class="btn btn-primary btn-sm" onclick="openAddStaffModal()">+ Add Staff</button>
+            </div>
+          </div>
+          <div class="staff-grid" id="staff-grid-container">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: APARTMENTS & RESIDENTS -->
+      <section class="page-view" id="view-apartments">
+        <div class="content-card">
+          <div class="card-header-bar">
+            <h3 class="card-title">
+              <span>Apartment Units</span>
+              <span class="card-title-badge">Directory</span>
+            </h3>
+            <button class="btn btn-primary btn-sm" onclick="openAddApartmentModal()">+ Add Unit</button>
+          </div>
+          <div class="apartments-grid" id="apartments-grid-container">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+
+        <div class="content-card">
+          <div class="card-header-bar">
+            <h3 class="card-title">
+              <span>Registered Residents Directory</span>
+            </h3>
+            <button class="btn btn-primary btn-sm" onclick="openAddResidentModal()">+ Add Resident</button>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Resident Name</th>
+                  <th>Assigned Flat</th>
+                  <th>Email Address</th>
+                  <th>Phone Number</th>
+                  <th>Quick Action</th>
+                </tr>
+              </thead>
+              <tbody id="residents-table-body">
+                <!-- Populated dynamically via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: BILLING & INVOICES -->
+      <section class="page-view" id="view-billing">
+        <div class="content-card">
+          <div class="card-header-bar">
+            <h3 class="card-title">
+              <span>Monthly Maintenance Bills</span>
+              <span class="card-title-badge">Ledger</span>
+            </h3>
+            <div style="display: flex; gap: 0.5rem;">
+              <button class="btn btn-secondary btn-sm" id="btn-toggle-overdue" onclick="toggleOverdueBills()">Filter Overdue</button>
+              <button class="btn btn-primary btn-sm" onclick="openGenerateBillsModal()">+ Generate Monthly Bills</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Bill ID</th>
+                  <th>Flat Unit</th>
+                  <th>Month</th>
+                  <th>Amount</th>
+                  <th>Due Date</th>
+                  <th>Payment Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="bills-table-body">
+                <!-- Populated dynamically via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: VIVA API PLAYGROUND -->
+      <section class="page-view" id="view-viva">
+        <div class="content-card" style="margin-bottom: 1.5rem;">
+          <div class="card-header-bar">
+            <div>
+              <h3 class="card-title">API Validation & Error Simulator</h3>
+              <p class="card-subtitle">
+                Test state-transition constraints and validation errors live against the Spring Boot exception handler.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="viva-grid">
+          <!-- Test 1 -->
+          <div class="viva-card">
+            <div class="viva-card-header">
+              <strong>1. Skip Status Jump</strong>
+              <span class="viva-pill">HTTP 400</span>
+            </div>
+            <p class="viva-desc">Attempt jumping directly from <code>OPEN</code> to <code>RESOLVED</code> without prior assignment.</p>
+            <button class="btn btn-secondary btn-sm" onclick="runVivaDemo(1)">Run Test 1</button>
+            <div class="viva-output" id="viva-output-1">// Output will appear here...</div>
+          </div>
+
+          <!-- Test 2 -->
+          <div class="viva-card">
+            <div class="viva-card-header">
+              <strong>2. Skill Mismatch</strong>
+              <span class="viva-pill">HTTP 400</span>
+            </div>
+            <p class="viva-desc">Attempt assigning an Electrician (Suresh) to a Plumbing maintenance request.</p>
+            <button class="btn btn-secondary btn-sm" onclick="runVivaDemo(2)">Run Test 2</button>
+            <div class="viva-output" id="viva-output-2">// Output will appear here...</div>
+          </div>
+
+          <!-- Test 3 -->
+          <div class="viva-card">
+            <div class="viva-card-header">
+              <strong>3. Busy Staff Member</strong>
+              <span class="viva-pill">HTTP 400</span>
+            </div>
+            <p class="viva-desc">Attempt assigning a technician who is already assigned to another ongoing job.</p>
+            <button class="btn btn-secondary btn-sm" onclick="runVivaDemo(3)">Run Test 3</button>
+            <div class="viva-output" id="viva-output-3">// Output will appear here...</div>
+          </div>
+
+          <!-- Test 4 -->
+          <div class="viva-card">
+            <div class="viva-card-header">
+              <strong>4. Bean Validation Failure</strong>
+              <span class="viva-pill">HTTP 400</span>
+            </div>
+            <p class="viva-desc">Submit an empty request payload <code>{}</code> to verify field-by-field error mappings.</p>
+            <button class="btn btn-secondary btn-sm" onclick="runVivaDemo(4)">Run Test 4</button>
+            <div class="viva-output" id="viva-output-4">// Output will appear here...</div>
+          </div>
+
+          <!-- Test 5 -->
+          <div class="viva-card">
+            <div class="viva-card-header">
+              <strong>5. Unknown Resource ID</strong>
+              <span class="viva-pill">HTTP 404</span>
+            </div>
+            <p class="viva-desc">Query non-existent apartment ID 9999 to verify standard 404 Not Found error response.</p>
+            <button class="btn btn-secondary btn-sm" onclick="runVivaDemo(5)">Run Test 5</button>
+            <div class="viva-output" id="viva-output-5">// Output will appear here...</div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL: Raise Request -->
+  <div class="modal-backdrop" id="modal-raise-request">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">Raise Maintenance Request</h3>
+        <button class="modal-close-btn" onclick="closeModal('modal-raise-request')">✕</button>
+      </div>
+      <form id="form-raise-request">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="modal-req-resident">Resident / Apartment Flat</label>
+            <select id="modal-req-resident" class="form-control" required></select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="modal-req-title">Issue Title</label>
+            <input type="text" id="modal-req-title" class="form-control" placeholder="e.g. Tap leaking in master bathroom" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="modal-req-category">Category</label>
+            <select id="modal-req-category" class="form-control" required>
+              <option value="PLUMBING">PLUMBING</option>
+              <option value="ELECTRICAL">ELECTRICAL</option>
+              <option value="CARPENTRY">CARPENTRY</option>
+              <option value="CLEANING">CLEANING</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="modal-req-priority">Priority</label>
+            <select id="modal-req-priority" class="form-control" required>
+              <option value="LOW">LOW</option>
+              <option value="MEDIUM" selected>MEDIUM</option>
+              <option value="HIGH">HIGH</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="modal-req-desc">Detailed Description</label>
+            <textarea id="modal-req-desc" class="form-control" placeholder="Provide extra details for the technician..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-raise-request')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Assign Staff -->
+  <div class="modal-backdrop" id="modal-assign-staff">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">Assign Technician (Req #<span id="assign-modal-req-id"></span>)</h3>
+        <button class="modal-close-btn" onclick="closeModal('modal-assign-staff')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.85rem; color: var(--text-secondary);">
+          Request Category: <strong id="assign-modal-category" style="color: var(--primary);"></strong>
+        </p>
+        <div class="form-group">
+          <label class="form-label" for="modal-assign-staff-select">Select Available Staff Member</label>
+          <select id="modal-assign-staff-select" class="form-control"></select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-assign-staff')">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="handleAssignSubmit()">Confirm Assignment</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Status Update -->
+  <div class="modal-backdrop" id="modal-status-update">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">Progress Status: <span id="status-modal-target-status" style="color: var(--status-resolved);"></span></h3>
+        <button class="modal-close-btn" onclick="closeModal('modal-status-update')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.85rem; color: var(--text-secondary);">
+          Updating status for Request #<span id="status-modal-req-id"></span>.
+        </p>
+        <div class="form-group">
+          <label class="form-label" for="modal-status-remark">Work Remark / Notes</label>
+          <input type="text" id="modal-status-remark" class="form-control" placeholder="e.g. Parts replaced, testing completed" required>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-status-update')">Cancel</button>
+        <button type="button" class="btn btn-success" id="status-modal-submit-btn">Update Status</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Feedback & Close -->
+  <div class="modal-backdrop" id="modal-feedback">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">Resident Feedback (Req #<span id="feedback-modal-req-id"></span>)</h3>
+        <button class="modal-close-btn" onclick="closeModal('modal-feedback')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.85rem; color: var(--text-secondary);">
+          Rate your maintenance service experience to officially close this request.
+        </p>
+        <div class="form-group" style="align-items: center; margin: 1rem 0;">
+          <div class="star-rating" id="star-container">
+            <span class="star active" data-value="1">★</span>
+            <span class="star active" data-value="2">★</span>
+            <span class="star active" data-value="3">★</span>
+            <span class="star active" data-value="4">★</span>
+            <span class="star active" data-value="5">★</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="modal-feedback-text">Feedback Comments</label>
+          <textarea id="modal-feedback-text" class="form-control" placeholder="Tell us how the technician performed..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-feedback')">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="handleFeedbackSubmit()">Submit & Close Request</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Audit History Timeline -->
+  <div class="modal-backdrop" id="modal-history">
+    <div class="modal-box" style="max-width: 600px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Audit History Trail (Req #<span id="history-modal-req-id"></span>)</h3>
+        <button class="modal-close-btn" onclick="closeModal('modal-history')">✕</button>
+      </div>
+      <div class="modal-body" id="history-timeline-container">
+        <!-- Timeline populated dynamically -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-history')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Generate Monthly Bills -->
+  <div class="modal-backdrop" id="modal-generate-bills">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">Generate Monthly Maintenance Invoices</h3>
+        <button class="modal-close-btn" onclick="closeModal('modal-generate-bills')">✕</button>
+      </div>
+      <form id="form-generate-bills">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="modal-bill-month">Billing Month (YYYY-MM)</label>
+            <input type="text" id="modal-bill-month" class="form-control" pattern="\d{4}-\d{2}" placeholder="2026-10" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="modal-bill-amount">Amount per Apartment (₹)</label>
+            <input type="number" id="modal-bill-amount" class="form-control" min="1" step="0.01" value="2500" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="modal-bill-due">Payment Due Date (YYYY-MM-DD)</label>
+            <input type="date" id="modal-bill-due" class="form-control" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-generate-bills')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Generate Bills for All Units</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Add Staff -->
+  <div class="modal-backdrop" id="modal-add-staff">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">Add Maintenance Technician</h3>
+        <button class="modal-close-btn" onclick="closeModal('modal-add-staff')">✕</button>
+      </div>
+      <form id="form-add-staff">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="modal-staff-name">Technician Name</label>
+            <input type="text" id="modal-staff-name" class="form-control" placeholder="e.g. Ramesh Patel" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="modal-staff-phone">Phone Number</label>
+            <input type="tel" id="modal-staff-phone" class="form-control" placeholder="10-digit mobile" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="modal-staff-skill">Trade Skill</label>
+            <select id="modal-staff-skill" class="form-control" required>
+              <option value="PLUMBING">PLUMBING</option>
+              <option value="ELECTRICAL">ELECTRICAL</option>
+              <option value="CARPENTRY">CARPENTRY</option>
+              <option value="CLEANING">CLEANING</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-add-staff')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Technician</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Add Apartment -->
+  <div class="modal-backdrop" id="modal-add-apartment">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">Add Apartment Unit</h3>
+        <button class="modal-close-btn" onclick="closeModal('modal-add-apartment')">✕</button>
+      </div>
+      <form id="form-add-apartment">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="modal-apt-flat">Flat Number</label>
+            <input type="text" id="modal-apt-flat" class="form-control" placeholder="e.g. C-301" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="modal-apt-block">Building Block</label>
+            <input type="text" id="modal-apt-block" class="form-control" placeholder="e.g. C" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="modal-apt-floor">Floor Number</label>
+            <input type="number" id="modal-apt-floor" class="form-control" min="0" max="50" placeholder="e.g. 3" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-add-apartment')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Unit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Add Resident -->
+  <div class="modal-backdrop" id="modal-add-resident">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">Register Resident</h3>
+        <button class="modal-close-btn" onclick="closeModal('modal-add-resident')">✕</button>
+      </div>
+      <form id="form-add-resident">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="modal-res-apartment">Assigned Apartment Unit</label>
+            <select id="modal-res-apartment" class="form-control" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="modal-res-name">Full Name</label>
+            <input type="text" id="modal-res-name" class="form-control" placeholder="e.g. Priya Sharma" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="modal-res-email">Email Address</label>
+            <input type="email" id="modal-res-email" class="form-control" placeholder="e.g. priya@mail.com" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="modal-res-phone">Phone Number</label>
+            <input type="tel" id="modal-res-phone" class="form-control" placeholder="10-digit mobile" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modal-add-resident')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Register Resident</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Application Script -->
+  <script src="js/app.js"></script>
+</body>
+</html>

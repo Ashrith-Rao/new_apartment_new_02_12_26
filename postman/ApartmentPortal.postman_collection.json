@@ -1,0 +1,716 @@
+{
+  "info": {
+    "name": "Apartment Maintenance Management Portal",
+    "_postman_id": "7b8d4f10-91a3-481b-94c6-2e8f17a942bc",
+    "description": "Comprehensive Postman Collection covering all endpoints, complete demo workflow, and error scenarios with status code test scripts.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "Demo Workflow",
+      "item": [
+        {
+          "name": "1. Resident raises request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Status is OPEN and ID exists', function () {",
+                  "    pm.expect(json.status).to.eql('OPEN');",
+                  "    pm.expect(json.id).to.be.a('number');",
+                  "});",
+                  "pm.environment.set('demoRequestId', json.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Tap leaking\",\n  \"description\": \"Kitchen tap\",\n  \"category\": \"PLUMBING\",\n  \"priority\": \"HIGH\",\n  \"residentId\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/requests",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "requests"]
+            }
+          }
+        },
+        {
+          "name": "2. Admin assigns plumber (staff 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Status is ASSIGNED to staff 1', function () {",
+                  "    pm.expect(json.status).to.eql('ASSIGNED');",
+                  "    pm.expect(json.staffId).to.eql(1);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/requests/1/assign/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "requests", "1", "assign", "1"]
+            }
+          }
+        },
+        {
+          "name": "3a. Staff moves to IN_PROGRESS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Status is IN_PROGRESS', function () {",
+                  "    pm.expect(json.status).to.eql('IN_PROGRESS');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"IN_PROGRESS\",\n  \"remark\": \"Started work\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/requests/1/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "requests", "1", "status"]
+            }
+          }
+        },
+        {
+          "name": "3b. Staff moves to RESOLVED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Status is RESOLVED', function () {",
+                  "    pm.expect(json.status).to.eql('RESOLVED');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"RESOLVED\",\n  \"remark\": \"Washer replaced\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/requests/1/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "requests", "1", "status"]
+            }
+          }
+        },
+        {
+          "name": "4. Resident gives feedback (closes it)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Status is CLOSED with rating 5', function () {",
+                  "    pm.expect(json.status).to.eql('CLOSED');",
+                  "    pm.expect(json.rating).to.eql(5);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"feedback\": \"Quick fix\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/requests/1/feedback",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "requests", "1", "feedback"]
+            }
+          }
+        },
+        {
+          "name": "5a. Get request history",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('History has 5 records in order', function () {",
+                  "    pm.expect(json.length).to.be.at.least(5);",
+                  "    pm.expect(json[0].status).to.eql('OPEN');",
+                  "    pm.expect(json[json.length - 1].status).to.eql('CLOSED');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/requests/1/history",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "requests", "1", "history"]
+            }
+          }
+        },
+        {
+          "name": "5b. Reports summary",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Summary contains required metrics', function () {",
+                  "    pm.expect(json).to.have.property('totalRequests');",
+                  "    pm.expect(json).to.have.property('requestsByStatus');",
+                  "    pm.expect(json.requestsByStatus).to.have.property('OPEN');",
+                  "    pm.expect(json.requestsByStatus).to.have.property('CLOSED');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "reports", "summary"]
+            }
+          }
+        },
+        {
+          "name": "6a. Generate billing",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"billingMonth\": \"2026-10\",\n  \"amount\": 2500,\n  \"dueDate\": \"2026-10-31\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/bills/generate",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bills", "generate"]
+            }
+          }
+        },
+        {
+          "name": "6b. Pay bill 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Bill is paid', function () {",
+                  "    pm.expect(json.paid).to.eql(true);",
+                  "    pm.expect(json.paidDate).to.not.be.null;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bills/1/pay",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bills", "1", "pay"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error Demos (Viva)",
+      "item": [
+        {
+          "name": "Error 1: Skip status OPEN -> RESOLVED (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Error response contains bad request error', function () {",
+                  "    pm.expect(json.error).to.eql('Bad Request');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"RESOLVED\",\n  \"remark\": \"Skipping intermediate steps\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/requests/1/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "requests", "1", "status"]
+            }
+          }
+        },
+        {
+          "name": "Error 2: Assign electrician to plumbing request (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/requests/1/assign/2",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "requests", "1", "assign", "2"]
+            }
+          }
+        },
+        {
+          "name": "Error 3: Assign busy staff (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/requests/1/assign/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "requests", "1", "assign", "1"]
+            }
+          }
+        },
+        {
+          "name": "Error 4: Missing required fields (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('Field errors returned', function () {",
+                  "    pm.expect(json).to.have.property('fieldErrors');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/requests",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "requests"]
+            }
+          }
+        },
+        {
+          "name": "Error 5: Unknown ID (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 404 Not Found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/apartments/9999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "apartments", "9999"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Apartments CRUD",
+      "item": [
+        {
+          "name": "List Apartments",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status code is 200', () => pm.response.to.have.status(200));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/apartments"
+          }
+        },
+        {
+          "name": "Get Apartment by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status code is 200', () => pm.response.to.have.status(200));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/apartments/1"
+          }
+        },
+        {
+          "name": "Create Apartment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status code is 201', () => pm.response.to.have.status(201));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"flatNumber\":\"C-301\",\"block\":\"C\",\"floor\":3}"
+            },
+            "url": "{{baseUrl}}/api/apartments"
+          }
+        },
+        {
+          "name": "Update Apartment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status code is 200', () => pm.response.to.have.status(200));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"flatNumber\":\"A-101\",\"block\":\"A\",\"floor\":1}"
+            },
+            "url": "{{baseUrl}}/api/apartments/1"
+          }
+        },
+        {
+          "name": "Delete Apartment (Conflict if referenced)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status code is 409 or 204', () => pm.expect(pm.response.code).to.be.oneOf([204, 409]));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/apartments/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Residents CRUD",
+      "item": [
+        {
+          "name": "List Residents",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status code is 200', () => pm.response.to.have.status(200));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/residents"
+          }
+        },
+        {
+          "name": "Get Resident by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status code is 200', () => pm.response.to.have.status(200));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/residents/1"
+          }
+        },
+        {
+          "name": "Create Resident",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status code is 201', () => pm.response.to.have.status(201));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Rohit Sharma\",\"email\":\"rohit@mail.com\",\"phone\":\"9888877777\",\"apartmentId\":1}"
+            },
+            "url": "{{baseUrl}}/api/residents"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Staff CRUD",
+      "item": [
+        {
+          "name": "List Staff",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status code is 200', () => pm.response.to.have.status(200));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/staff"
+          }
+        },
+        {
+          "name": "Filter Staff by Skill and Availability",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status code is 200', () => pm.response.to.have.status(200));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/staff?available=true&skill=PLUMBING"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bills",
+      "item": [
+        {
+          "name": "List Bills",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status code is 200', () => pm.response.to.have.status(200));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/bills"
+          }
+        },
+        {
+          "name": "Get Overdue Bills",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Status code is 200', () => pm.response.to.have.status(200));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/bills/overdue"
+          }
+        }
+      ]
+    }
+  ]
+}
