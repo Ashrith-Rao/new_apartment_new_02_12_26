@@ -1,0 +1,358 @@
+{
+  "apartments": [
+    {
+      "id": 1,
+      "flatNumber": "A-101",
+      "block": "A",
+      "floor": 1
+    },
+    {
+      "id": 2,
+      "flatNumber": "A-102",
+      "block": "A",
+      "floor": 1
+    },
+    {
+      "id": 3,
+      "flatNumber": "B-201",
+      "block": "B",
+      "floor": 2
+    },
+    {
+      "id": 4,
+      "flatNumber": "B-202",
+      "block": "B",
+      "floor": 2
+    }
+  ],
+  "residents": [
+    {
+      "id": 1,
+      "name": "Anita Rao",
+      "email": "anita@mail.com",
+      "phone": "9000011111",
+      "apartmentId": 1,
+      "flatNumber": "A-101"
+    },
+    {
+      "id": 2,
+      "name": "Kiran Kumar",
+      "email": "kiran@mail.com",
+      "phone": "9000022222",
+      "apartmentId": 2,
+      "flatNumber": "A-102"
+    },
+    {
+      "id": 3,
+      "name": "Meera Shah",
+      "email": "meera@mail.com",
+      "phone": "9000033333",
+      "apartmentId": 3,
+      "flatNumber": "B-201"
+    },
+    {
+      "id": 4,
+      "name": "Vikram Nair",
+      "email": "vikram@mail.com",
+      "phone": "9000044444",
+      "apartmentId": 4,
+      "flatNumber": "B-202"
+    }
+  ],
+  "staff": [
+    {
+      "id": 1,
+      "name": "Ravi",
+      "phone": "9111111111",
+      "skill": "PLUMBING",
+      "available": true
+    },
+    {
+      "id": 2,
+      "name": "Suresh",
+      "phone": "9222222222",
+      "skill": "ELECTRICAL",
+      "available": true
+    },
+    {
+      "id": 3,
+      "name": "Imran",
+      "phone": "9333333333",
+      "skill": "CARPENTRY",
+      "available": false
+    },
+    {
+      "id": 4,
+      "name": "Lakshmi",
+      "phone": "9444444444",
+      "skill": "CLEANING",
+      "available": false
+    }
+  ],
+  "requests": [
+    {
+      "id": 1,
+      "title": "Kitchen sink pipe leakage",
+      "description": "Water dripping steadily beneath the kitchen sink U-bend trap.",
+      "category": "PLUMBING",
+      "priority": "HIGH",
+      "status": "CLOSED",
+      "createdAt": "2026-11-24T09:15:00",
+      "updatedAt": "2026-11-24T16:40:00",
+      "residentId": 1,
+      "residentName": "Anita Rao",
+      "apartmentId": 1,
+      "flatNumber": "A-101",
+      "staffId": 1,
+      "staffName": "Ravi",
+      "rating": 5,
+      "feedback": "Replaced washer promptly and tested for leaks."
+    },
+    {
+      "id": 2,
+      "title": "Bedroom ceiling fan regulator fault",
+      "description": "Speed regulator sparks slightly at setting 3 and emits humming noise.",
+      "category": "ELECTRICAL",
+      "priority": "MEDIUM",
+      "status": "RESOLVED",
+      "createdAt": "2026-11-26T11:00:00",
+      "updatedAt": "2026-11-27T14:20:00",
+      "residentId": 2,
+      "residentName": "Kiran Kumar",
+      "apartmentId": 2,
+      "flatNumber": "A-102",
+      "staffId": 2,
+      "staffName": "Suresh",
+      "rating": null,
+      "feedback": null
+    },
+    {
+      "id": 3,
+      "title": "Main door hydraulic hinge loose",
+      "description": "Front entrance door slams shut due to misaligned top closer arm.",
+      "category": "CARPENTRY",
+      "priority": "HIGH",
+      "status": "IN_PROGRESS",
+      "createdAt": "2026-11-29T10:30:00",
+      "updatedAt": "2026-12-01T10:05:00",
+      "residentId": 3,
+      "residentName": "Meera Shah",
+      "apartmentId": 3,
+      "flatNumber": "B-201",
+      "staffId": 3,
+      "staffName": "Imran",
+      "rating": null,
+      "feedback": null
+    },
+    {
+      "id": 4,
+      "title": "Balcony drain & shaft deep cleaning",
+      "description": "Accumulated dust and leaves blocking rainwater outlet on east balcony.",
+      "category": "CLEANING",
+      "priority": "LOW",
+      "status": "ASSIGNED",
+      "createdAt": "2026-12-01T08:45:00",
+      "updatedAt": "2026-12-01T09:10:00",
+      "residentId": 1,
+      "residentName": "Anita Rao",
+      "apartmentId": 1,
+      "flatNumber": "A-101",
+      "staffId": 4,
+      "staffName": "Lakshmi",
+      "rating": null,
+      "feedback": null
+    },
+    {
+      "id": 5,
+      "title": "Master bathroom tap dripping continuously",
+      "description": "Hot water mixer tap does not shut off completely even when tightened.",
+      "category": "PLUMBING",
+      "priority": "HIGH",
+      "status": "OPEN",
+      "createdAt": "2026-12-01T17:25:00",
+      "updatedAt": "2026-12-01T17:25:00",
+      "residentId": 2,
+      "residentName": "Kiran Kumar",
+      "apartmentId": 2,
+      "flatNumber": "A-102",
+      "staffId": null,
+      "staffName": null,
+      "rating": null,
+      "feedback": null
+    },
+    {
+      "id": 6,
+      "title": "Corridor LED sensor flickering",
+      "description": "Motion-activated hallway light outside B-202 flickers intermittently.",
+      "category": "ELECTRICAL",
+      "priority": "MEDIUM",
+      "status": "OPEN",
+      "createdAt": "2026-12-02T02:10:00",
+      "updatedAt": "2026-12-02T02:10:00",
+      "residentId": 4,
+      "residentName": "Vikram Nair",
+      "apartmentId": 4,
+      "flatNumber": "B-202",
+      "staffId": null,
+      "staffName": null,
+      "rating": null,
+      "feedback": null
+    }
+  ],
+  "requestUpdates": [
+    {
+      "id": 1,
+      "requestId": 1,
+      "status": "OPEN",
+      "remark": "Request created",
+      "updatedAt": "2026-11-24T09:15:00"
+    },
+    {
+      "id": 2,
+      "requestId": 1,
+      "status": "ASSIGNED",
+      "remark": "Assigned to staff Ravi",
+      "updatedAt": "2026-11-24T09:30:00"
+    },
+    {
+      "id": 3,
+      "requestId": 1,
+      "status": "IN_PROGRESS",
+      "remark": "Started work - inspecting sink trap and gasket",
+      "updatedAt": "2026-11-24T11:00:00"
+    },
+    {
+      "id": 4,
+      "requestId": 1,
+      "status": "RESOLVED",
+      "remark": "Replaced worn rubber washer and sealed joint",
+      "updatedAt": "2026-11-24T12:15:00"
+    },
+    {
+      "id": 5,
+      "requestId": 1,
+      "status": "CLOSED",
+      "remark": "Closed with rating 5: Replaced washer promptly and tested for leaks.",
+      "updatedAt": "2026-11-24T16:40:00"
+    },
+    {
+      "id": 6,
+      "requestId": 2,
+      "status": "OPEN",
+      "remark": "Request created",
+      "updatedAt": "2026-11-26T11:00:00"
+    },
+    {
+      "id": 7,
+      "requestId": 2,
+      "status": "ASSIGNED",
+      "remark": "Assigned to staff Suresh",
+      "updatedAt": "2026-11-26T11:20:00"
+    },
+    {
+      "id": 8,
+      "requestId": 2,
+      "status": "IN_PROGRESS",
+      "remark": "Testing regulator switchboard module",
+      "updatedAt": "2026-11-27T13:00:00"
+    },
+    {
+      "id": 9,
+      "requestId": 2,
+      "status": "RESOLVED",
+      "remark": "Installed new step regulator and verified load",
+      "updatedAt": "2026-11-27T14:20:00"
+    },
+    {
+      "id": 10,
+      "requestId": 3,
+      "status": "OPEN",
+      "remark": "Request created",
+      "updatedAt": "2026-11-29T10:30:00"
+    },
+    {
+      "id": 11,
+      "requestId": 3,
+      "status": "ASSIGNED",
+      "remark": "Assigned to staff Imran",
+      "updatedAt": "2026-11-29T11:00:00"
+    },
+    {
+      "id": 12,
+      "requestId": 3,
+      "status": "IN_PROGRESS",
+      "remark": "Adjusting hydraulic tension valve and anchor screws",
+      "updatedAt": "2026-12-01T10:05:00"
+    },
+    {
+      "id": 13,
+      "requestId": 4,
+      "status": "OPEN",
+      "remark": "Request created",
+      "updatedAt": "2026-12-01T08:45:00"
+    },
+    {
+      "id": 14,
+      "requestId": 4,
+      "status": "ASSIGNED",
+      "remark": "Assigned to staff Lakshmi",
+      "updatedAt": "2026-12-01T09:10:00"
+    },
+    {
+      "id": 15,
+      "requestId": 5,
+      "status": "OPEN",
+      "remark": "Request created",
+      "updatedAt": "2026-12-01T17:25:00"
+    },
+    {
+      "id": 16,
+      "requestId": 6,
+      "status": "OPEN",
+      "remark": "Request created",
+      "updatedAt": "2026-12-02T02:10:00"
+    }
+  ],
+  "bills": [
+    {
+      "id": 1,
+      "apartmentId": 1,
+      "flatNumber": "A-101",
+      "billingMonth": "2026-11",
+      "amount": 2500,
+      "dueDate": "2026-11-30",
+      "paid": true,
+      "paidDate": "2026-11-25"
+    },
+    {
+      "id": 2,
+      "apartmentId": 2,
+      "flatNumber": "A-102",
+      "billingMonth": "2026-11",
+      "amount": 2500,
+      "dueDate": "2026-11-30",
+      "paid": false,
+      "paidDate": null
+    },
+    {
+      "id": 3,
+      "apartmentId": 3,
+      "flatNumber": "B-201",
+      "billingMonth": "2026-11",
+      "amount": 2500,
+      "dueDate": "2026-11-30",
+      "paid": true,
+      "paidDate": "2026-11-28"
+    },
+    {
+      "id": 4,
+      "apartmentId": 4,
+      "flatNumber": "B-202",
+      "billingMonth": "2026-11",
+      "amount": 2500,
+      "dueDate": "2026-11-30",
+      "paid": false,
+      "paidDate": null
+    }
+  ]
+}
