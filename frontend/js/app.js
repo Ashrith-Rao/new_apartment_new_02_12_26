@@ -3,9 +3,6 @@
  * Core Client Application Logic (Vanilla JS)
  */
 
-// Centralized API configuration. Override window.APEX_API_BASE_URL before app.js loads if needed.
-const API_BASE_URL = (window.APEX_API_BASE_URL || 'http://localhost:8080').replace(/\/+$/, '');
-
 // Global Application State
 const state = {
   activeTab: 'dashboard',
@@ -26,6 +23,92 @@ const state = {
   currentFeedbackRequestId: null,
   feedbackRating: 5
 };
+
+// Frontend-only demo configuration. No backend or network services are used.
+const DEMO_STORAGE_KEY = 'apexLivingDemoDataV1';
+
+const defaultDemoData = {
+  apartments: [
+    { id: 1, flatNumber: 'A-101', block: 'A', floor: 1 },
+    { id: 2, flatNumber: 'A-102', block: 'A', floor: 1 },
+    { id: 3, flatNumber: 'B-201', block: 'B', floor: 2 },
+    { id: 4, flatNumber: 'B-202', block: 'B', floor: 2 }
+  ],
+  residents: [
+    { id: 1, name: 'Anita Rao', email: 'anita@mail.com', phone: '9000011111', apartmentId: 1, flatNumber: 'A-101' },
+    { id: 2, name: 'Kiran Kumar', email: 'kiran@mail.com', phone: '9000022222', apartmentId: 2, flatNumber: 'A-102' },
+    { id: 3, name: 'Meera Shah', email: 'meera@mail.com', phone: '9000033333', apartmentId: 3, flatNumber: 'B-201' },
+    { id: 4, name: 'Vikram Nair', email: 'vikram@mail.com', phone: '9000044444', apartmentId: 4, flatNumber: 'B-202' }
+  ],
+  staff: [
+    { id: 1, name: 'Ravi', phone: '9111111111', skill: 'PLUMBING', available: true },
+    { id: 2, name: 'Suresh', phone: '9222222222', skill: 'ELECTRICAL', available: true },
+    { id: 3, name: 'Imran', phone: '9333333333', skill: 'CARPENTRY', available: false },
+    { id: 4, name: 'Lakshmi', phone: '9444444444', skill: 'CLEANING', available: false }
+  ],
+  requests: [
+    { id: 1, title: 'Kitchen sink pipe leakage', description: 'Water dripping beneath the kitchen sink U-bend trap.', category: 'PLUMBING', priority: 'HIGH', status: 'CLOSED', residentId: 1, residentName: 'Anita Rao', apartmentId: 1, flatNumber: 'A-101', staffId: 1, staffName: 'Ravi', rating: 5, feedback: 'Replaced washer promptly and tested for leaks.' },
+    { id: 2, title: 'Bedroom ceiling fan regulator fault', description: 'Speed regulator sparks slightly at setting 3.', category: 'ELECTRICAL', priority: 'MEDIUM', status: 'RESOLVED', residentId: 2, residentName: 'Kiran Kumar', apartmentId: 2, flatNumber: 'A-102', staffId: 2, staffName: 'Suresh', rating: null, feedback: null },
+    { id: 3, title: 'Main door hydraulic hinge loose', description: 'Front entrance door slams shut due to a misaligned closer arm.', category: 'CARPENTRY', priority: 'HIGH', status: 'IN_PROGRESS', residentId: 3, residentName: 'Meera Shah', apartmentId: 3, flatNumber: 'B-201', staffId: 3, staffName: 'Imran', rating: null, feedback: null },
+    { id: 4, title: 'Balcony drain and shaft cleaning', description: 'Leaves and dust are blocking the rainwater outlet.', category: 'CLEANING', priority: 'LOW', status: 'ASSIGNED', residentId: 1, residentName: 'Anita Rao', apartmentId: 1, flatNumber: 'A-101', staffId: 4, staffName: 'Lakshmi', rating: null, feedback: null },
+    { id: 5, title: 'Master bathroom tap leaking', description: 'Hot water mixer tap does not shut off completely.', category: 'PLUMBING', priority: 'HIGH', status: 'OPEN', residentId: 2, residentName: 'Kiran Kumar', apartmentId: 2, flatNumber: 'A-102', staffId: null, staffName: null, rating: null, feedback: null },
+    { id: 6, title: 'Corridor LED sensor flickering', description: 'Motion-activated hallway light outside B-202 flickers.', category: 'ELECTRICAL', priority: 'MEDIUM', status: 'OPEN', residentId: 4, residentName: 'Vikram Nair', apartmentId: 4, flatNumber: 'B-202', staffId: null, staffName: null, rating: null, feedback: null }
+  ],
+  requestUpdates: [
+    { id: 1, requestId: 1, status: 'OPEN', remark: 'Request created', updatedAt: '2026-11-24T09:15:00' },
+    { id: 2, requestId: 1, status: 'ASSIGNED', remark: 'Assigned to staff Ravi', updatedAt: '2026-11-24T09:30:00' },
+    { id: 3, requestId: 1, status: 'IN_PROGRESS', remark: 'Started sink trap inspection', updatedAt: '2026-11-24T11:00:00' },
+    { id: 4, requestId: 1, status: 'RESOLVED', remark: 'Replaced worn washer and sealed joint', updatedAt: '2026-11-24T12:15:00' },
+    { id: 5, requestId: 1, status: 'CLOSED', remark: 'Closed with rating 5', updatedAt: '2026-11-24T16:40:00' }
+  ],
+  bills: [
+    { id: 1, apartmentId: 1, flatNumber: 'A-101', billingMonth: '2026-11', amount: 2500, dueDate: '2026-11-30', paid: true, paidDate: '2026-11-25' },
+    { id: 2, apartmentId: 2, flatNumber: 'A-102', billingMonth: '2026-11', amount: 2500, dueDate: '2026-11-30', paid: false, paidDate: null },
+    { id: 3, apartmentId: 3, flatNumber: 'B-201', billingMonth: '2026-11', amount: 2500, dueDate: '2026-11-30', paid: true, paidDate: '2026-11-28' },
+    { id: 4, apartmentId: 4, flatNumber: 'B-202', billingMonth: '2026-11', amount: 2500, dueDate: '2026-11-30', paid: false, paidDate: null }
+  ]
+};
+
+function loadDemoData() {
+  try {
+    const saved = localStorage.getItem(DEMO_STORAGE_KEY);
+    return saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(defaultDemoData));
+  } catch (error) {
+    console.warn('Demo data could not be restored. Loading defaults.', error);
+    return JSON.parse(JSON.stringify(defaultDemoData));
+  }
+}
+
+const demoData = loadDemoData();
+
+function saveDemoData() {
+  localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(demoData));
+}
+
+function nextId(collection) {
+  return collection.reduce((maximum, item) => Math.max(maximum, Number(item.id) || 0), 0) + 1;
+}
+
+function demoError(message, status = 400) {
+  const error = new Error(message);
+  error.status = status;
+  error.data = { message, status };
+  return error;
+}
+
+function addHistory(requestId, status, remark) {
+  demoData.requestUpdates.push({
+    id: nextId(demoData.requestUpdates),
+    requestId,
+    status,
+    remark,
+    updatedAt: new Date().toISOString()
+  });
+}
+
+function clone(value) {
+  return JSON.parse(JSON.stringify(value));
+}
 
 // Utilities & Notifications
 function showToast(message, type = 'info') {
@@ -51,41 +134,241 @@ function escapeHtml(str) {
   return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+// Centralized local demo API compatible with all existing frontend API calls.
 async function apiRequest(endpoint, options = {}) {
-  try {
-    const url = `${API_BASE_URL}${endpoint}`;
-    const defaultHeaders = {
-      'Accept': 'application/json'
+  const method = (options.method || 'GET').toUpperCase();
+  const [pathAndQuery] = endpoint.split('?');
+  const path = pathAndQuery.replace(/\/$/, '');
+  const payload = options.body ? JSON.parse(options.body) : {};
+
+  if (path === '/api/reports/summary') {
+    const closedOrResolved = demoData.requests.filter(request => ['RESOLVED', 'CLOSED'].includes(request.status)).length;
+    const openCount = demoData.requests.filter(request => request.status === 'OPEN').length;
+    const ratedRequests = demoData.requests.filter(request => request.rating != null);
+    const averageRating = ratedRequests.length
+      ? ratedRequests.reduce((sum, request) => sum + Number(request.rating), 0) / ratedRequests.length
+      : 0;
+    const unpaidBills = demoData.bills.filter(bill => !bill.paid);
+
+    return {
+      totalRequests: demoData.requests.length,
+      requestsByStatus: demoData.requests.reduce((counts, request) => {
+        counts[request.status] = (counts[request.status] || 0) + 1;
+        return counts;
+      }, {}),
+      staffAvailable: demoData.staff.filter(staff => staff.available).length,
+      staffBusy: demoData.staff.filter(staff => !staff.available).length,
+      averageRating,
+      totalBills: demoData.bills.length,
+      unpaidBills: unpaidBills.length,
+      outstandingAmount: unpaidBills.reduce((sum, bill) => sum + Number(bill.amount), 0),
+      closedOrResolved
     };
-    if (options.body && typeof options.body === 'string') {
-      defaultHeaders['Content-Type'] = 'application/json';
-    }
-
-    const response = await fetch(url, {
-      ...options,
-      headers: { ...defaultHeaders, ...options.headers }
-    });
-
-    const isJson = response.headers.get('content-type')?.includes('application/json');
-    const data = isJson ? await response.json() : await response.text();
-
-    if (!response.ok) {
-      const err = new Error(data.message || (typeof data === 'string' ? data : 'API Error'));
-      err.status = response.status;
-      err.data = data;
-      throw err;
-    }
-
-    return data;
-  } catch (error) {
-    console.error(`API Call failed on ${API_BASE_URL}${endpoint}:`, error);
-
-    if (error instanceof TypeError) {
-      throw new Error(`Cannot reach the backend at ${API_BASE_URL}. Start Spring Boot on port 8080 or check CORS/network settings.`);
-    }
-
-    throw error;
   }
+
+  if (path === '/api/requests' && method === 'GET') {
+    const query = endpoint.includes('?') ? new URLSearchParams(endpoint.split('?')[1]) : new URLSearchParams();
+    let requests = clone(demoData.requests);
+    if (query.get('status')) requests = requests.filter(request => request.status === query.get('status'));
+    if (query.get('category')) requests = requests.filter(request => request.category === query.get('category'));
+    return requests;
+  }
+
+  if (path === '/api/requests' && method === 'POST') {
+    if (!payload.title || !payload.category || !payload.priority || !payload.residentId) {
+      throw demoError('Title, category, priority, and resident are required.', 400);
+    }
+    const resident = demoData.residents.find(item => item.id === Number(payload.residentId));
+    if (!resident) throw demoError('Resident not found.', 404);
+    const apartment = demoData.apartments.find(item => item.id === resident.apartmentId);
+    const request = {
+      id: nextId(demoData.requests), title: payload.title.trim(), description: (payload.description || '').trim(),
+      category: payload.category, priority: payload.priority, status: 'OPEN', residentId: resident.id,
+      residentName: resident.name, apartmentId: resident.apartmentId,
+      flatNumber: apartment ? apartment.flatNumber : resident.flatNumber, staffId: null, staffName: null,
+      rating: null, feedback: null
+    };
+    demoData.requests.push(request);
+    addHistory(request.id, 'OPEN', 'Request created');
+    saveDemoData();
+    return clone(request);
+  }
+
+  if (/^\/api\/requests\/\d+\/history$/.test(path) && method === 'GET') {
+    const requestId = Number(path.split('/')[3]);
+    if (!demoData.requests.some(request => request.id === requestId)) throw demoError('Maintenance request not found.', 404);
+    return clone(demoData.requestUpdates.filter(update => update.requestId === requestId));
+  }
+
+  if (/^\/api\/requests\/\d+\/assign\/\d+$/.test(path) && method === 'PUT') {
+    const parts = path.split('/');
+    const requestId = Number(parts[3]);
+    const staffId = Number(parts[5]);
+    const request = demoData.requests.find(item => item.id === requestId);
+    const staff = demoData.staff.find(item => item.id === staffId);
+    if (!request) throw demoError('Maintenance request not found.', 404);
+    if (!staff) throw demoError('Staff member not found.', 404);
+    if (request.status !== 'OPEN') throw demoError('Only OPEN requests can be assigned.', 400);
+    if (staff.skill !== request.category) throw demoError('Staff skill does not match the request category.', 400);
+    if (!staff.available) throw demoError('Staff member is busy and cannot be assigned.', 400);
+
+    staff.available = false;
+    request.staffId = staff.id;
+    request.staffName = staff.name;
+    request.status = 'ASSIGNED';
+    addHistory(request.id, 'ASSIGNED', `Assigned to staff ${staff.name}`);
+    saveDemoData();
+    return clone(request);
+  }
+
+  if (/^\/api\/requests\/\d+\/status$/.test(path) && method === 'PUT') {
+    const requestId = Number(path.split('/')[3]);
+    const request = demoData.requests.find(item => item.id === requestId);
+    if (!request) throw demoError('Maintenance request not found.', 404);
+    const validNext = { OPEN: 'ASSIGNED', ASSIGNED: 'IN_PROGRESS', IN_PROGRESS: 'RESOLVED' };
+    if (validNext[request.status] !== payload.status) {
+      throw demoError(`Cannot change request status from ${request.status} to ${payload.status}.`, 400);
+    }
+    request.status = payload.status;
+    addHistory(request.id, payload.status, payload.remark || 'Status updated');
+    saveDemoData();
+    return clone(request);
+  }
+
+  if (/^\/api\/requests\/\d+\/feedback$/.test(path) && method === 'POST') {
+    const requestId = Number(path.split('/')[3]);
+    const request = demoData.requests.find(item => item.id === requestId);
+    if (!request) throw demoError('Maintenance request not found.', 404);
+    if (request.status !== 'RESOLVED') throw demoError('Feedback can only be submitted for RESOLVED requests.', 400);
+    if (!Number.isInteger(Number(payload.rating)) || Number(payload.rating) < 1 || Number(payload.rating) > 5) {
+      throw demoError('Rating must be a whole number from 1 to 5.', 400);
+    }
+    request.rating = Number(payload.rating);
+    request.feedback = (payload.feedback || 'Work completed to satisfaction').trim();
+    request.status = 'CLOSED';
+    if (request.staffId) {
+      const staff = demoData.staff.find(item => item.id === request.staffId);
+      if (staff) staff.available = true;
+    }
+    addHistory(request.id, 'CLOSED', `Closed with rating ${request.rating}: ${request.feedback}`);
+    saveDemoData();
+    return clone(request);
+  }
+
+  if (path === '/api/staff' && method === 'GET') return clone(demoData.staff);
+  if (path === '/api/staff' && method === 'POST') {
+    if (!payload.name || !payload.phone || !payload.skill) throw demoError('Name, phone, and skill are required.', 400);
+    if (!/^\d{10}$/.test(payload.phone)) throw demoError('Phone number must contain exactly 10 digits.', 400);
+    const staff = { id: nextId(demoData.staff), name: payload.name.trim(), phone: payload.phone.trim(), skill: payload.skill, available: true };
+    demoData.staff.push(staff);
+    saveDemoData();
+    return clone(staff);
+  }
+
+  if (path === '/api/apartments' && method === 'GET') return clone(demoData.apartments);
+  if (path === '/api/apartments' && method === 'POST') {
+    if (!payload.flatNumber || !payload.block || payload.floor === undefined || payload.floor === null) {
+      throw demoError('Flat number, block, and floor are required.', 400);
+    }
+    if (demoData.apartments.some(item => item.flatNumber.toLowerCase() === payload.flatNumber.trim().toLowerCase())) {
+      throw demoError('This flat number already exists.', 400);
+    }
+    const apartment = { id: nextId(demoData.apartments), flatNumber: payload.flatNumber.trim(), block: payload.block.trim(), floor: Number(payload.floor) };
+    demoData.apartments.push(apartment);
+    saveDemoData();
+    return clone(apartment);
+  }
+  if (/^\/api\/apartments\/\d+$/.test(path) && method === 'GET') {
+    const apartment = demoData.apartments.find(item => item.id === Number(path.split('/')[3]));
+    if (!apartment) throw demoError('Apartment not found.', 404);
+    return clone(apartment);
+  }
+
+  if (path === '/api/residents' && method === 'GET') {
+    return clone(demoData.residents.map(resident => {
+      const apartment = demoData.apartments.find(item => item.id === resident.apartmentId);
+      return { ...resident, flatNumber: apartment ? apartment.flatNumber : resident.flatNumber };
+    }));
+  }
+  if (path === '/api/residents' && method === 'POST') {
+    if (!payload.name || !payload.email || !payload.phone || !payload.apartmentId) throw demoError('Name, email, phone, and apartment are required.', 400);
+    if (!/^\S+@\S+\.\S+$/.test(payload.email)) throw demoError('Please enter a valid email address.', 400);
+    if (!/^\d{10}$/.test(payload.phone)) throw demoError('Phone number must contain exactly 10 digits.', 400);
+    const apartment = demoData.apartments.find(item => item.id === Number(payload.apartmentId));
+    if (!apartment) throw demoError('Apartment not found.', 404);
+    const resident = { id: nextId(demoData.residents), name: payload.name.trim(), email: payload.email.trim(), phone: payload.phone.trim(), apartmentId: apartment.id, flatNumber: apartment.flatNumber };
+    demoData.residents.push(resident);
+    saveDemoData();
+    return clone(resident);
+  }
+
+  if (path === '/api/bills' && method === 'GET') return clone(demoData.bills);
+  if (path === '/api/bills/overdue' && method === 'GET') {
+    const today = new Date().toISOString().split('T')[0];
+    return clone(demoData.bills.filter(bill => !bill.paid && bill.dueDate < today));
+  }
+  if (path === '/api/bills/generate' && method === 'POST') {
+    if (!/^\d{4}-\d{2}$/.test(payload.billingMonth) || Number(payload.amount) <= 0 || !payload.dueDate) {
+      throw demoError('Billing month, amount, and due date are required.', 400);
+    }
+    const generated = [];
+    demoData.apartments.forEach(apartment => {
+      if (!demoData.bills.some(bill => bill.apartmentId === apartment.id && bill.billingMonth === payload.billingMonth)) {
+        const bill = { id: nextId(demoData.bills), apartmentId: apartment.id, flatNumber: apartment.flatNumber, billingMonth: payload.billingMonth, amount: Number(payload.amount), dueDate: payload.dueDate, paid: false, paidDate: null };
+        demoData.bills.push(bill);
+        generated.push(bill);
+      }
+    });
+    saveDemoData();
+    return clone(generated);
+  }
+  if (/^\/api\/bills\/\d+\/pay$/.test(path) && method === 'POST') {
+    const billId = Number(path.split('/')[3]);
+    const bill = demoData.bills.find(item => item.id === billId);
+    if (!bill) throw demoError('Bill not found.', 404);
+    bill.paid = true;
+    bill.paidDate = new Date().toISOString().split('T')[0];
+    saveDemoData();
+    return clone(bill);
+  }
+
+  // Local edit/delete support for demo records.
+  const resourceMatch = path.match(/^\/api\/(staff|apartments|residents|requests|bills)\/(\d+)$/);
+  if (resourceMatch) {
+    const [, resource, idText] = resourceMatch;
+    const id = Number(idText);
+    const collection = demoData[resource];
+    if (!collection) throw demoError('Unknown demo resource.', 404);
+    const index = collection.findIndex(item => item.id === id);
+    if (index === -1) throw demoError(`${resource.slice(0, -1)} not found.`, 404);
+
+    if (method === 'DELETE') {
+      const deleted = collection[index];
+      collection.splice(index, 1);
+      saveDemoData();
+      return clone(deleted);
+    }
+
+    if (method === 'PUT') {
+      collection[index] = { ...collection[index], ...payload, id };
+      if (resource === 'apartments') {
+        const flatNumber = collection[index].flatNumber;
+        demoData.residents.forEach(resident => {
+          if (resident.apartmentId === id) resident.flatNumber = flatNumber;
+        });
+        demoData.requests.forEach(request => {
+          if (request.apartmentId === id) request.flatNumber = flatNumber;
+        });
+        demoData.bills.forEach(bill => {
+          if (bill.apartmentId === id) bill.flatNumber = flatNumber;
+        });
+      }
+      saveDemoData();
+      return clone(collection[index]);
+    }
+  }
+
+  throw demoError(`Unsupported demo operation: ${method} ${endpoint}`, 404);
 }
 
 // Navigation Tab Switcher

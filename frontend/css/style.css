@@ -1,9 +1,10 @@
 /* ==========================================================================
    Apex Living - Apartment Maintenance Management Portal
    Clean Architectural Light Design System (Vanilla CSS)
-   ========================================================================== */
+   ==========================================================================
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+   Local frontend demo: no external font or service dependency.
+   ========================================================================== */
 
 :root {
   /* Neutral Surfaces */
